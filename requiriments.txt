@@ -1,0 +1,5 @@
+markdown
+weasyprint
+ollama
+# WhisperX é melhor instalar direto do repositório para pegar a versão mais estável
+git+https://github.com/m-bain/whisperX.git
