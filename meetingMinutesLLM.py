@@ -1,11 +1,13 @@
 # PARA MAIS DETALHES LEIA O README.md
 
-import whisperx, ollama, gc, markdown
-from weasyprint import HTML
+import whisperx, ollama, gc, markdown, datetime
+from weasyprint import HTML #Futuramente será exportado para LaTeX
 
 device = "cpu"
-model_size = "small"
+model_size = "medium"
 compute_type = "int8"
+
+date = datetime.datetime.now().strftime("%d/%m/%Y")
 
 def mmTranscription():
     try:
@@ -17,7 +19,7 @@ def mmTranscription():
         video_path = "./media/videos/" + video_name + ".mp4"
         audio = whisperx.load_audio(video_path)
 
-        result = model.transcribe(audio, batch_size=2) # Transcrevendo o áudio
+        result = model.transcribe(audio, batch_size=1) # Transcrevendo o áudio
 
         # Passando a transcrição do modelo para .txt
         textPath = "./media/txt/" + video_name + ".txt"
@@ -33,8 +35,10 @@ def mmTranscription():
             brute_text = f.read()
 
         system_prompt = (
-            "Você é um secretário executivo de alto nível. "
+            "Você é um secretário executivo de alto nível, responsável por transcrever os assuntos das reuniões em ATAS."
+            "O você é secretário do núcleo de estudos NIAD (Núcleo de Estudos de Inteligência Artificial e Ciência de Dados) da UFLA (Universidade Federal de Lavras)."
             "Vou te enviar uma transcrição de reunião com falas de oradores. "
+            f"A data de hoje é {date}."
             "Sua tarefa é criar uma Ata de Reunião profissional contendo: "
             "1. Assunto principal da reunião. "
             "2. Resumo dos tópicos discutidos. "
@@ -42,9 +46,7 @@ def mmTranscription():
         )
 
         '''
-            O que (talvez) adicionar no prompt:
-            - Informações sobre o NIAD e membros Diretoria
-            - Data
+        Prováveis adições no Prompt:
             - Local
             - Participantes
         '''
@@ -61,13 +63,15 @@ def mmTranscription():
     
         print(f"Ata finalizada em {mm_name}!")
 
+        return mm_path
+
     except Exception as e:
         print(f"Erro: {e}")
 
-def mdToPDFConverter():
+def mdToPDFConverter(path):
 
     # Fazendo leitura do arquivo .md
-    with open("./media/md/ATA_SERJAO.md", "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8") as f:
         md_file = f.read()
 
     brute_html = markdown.markdown(md_file) #Convertendo .md para HTML
@@ -85,5 +89,5 @@ def mdToPDFConverter():
 
 
 if __name__ == "__main__":
-    #mmTranscription()
-    mdToPDFConverter()
+    mm_path = mmTranscription()
+    mdToPDFConverter(mm_path)
